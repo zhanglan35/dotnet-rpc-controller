@@ -26,6 +26,8 @@ public class SampleRpcController : ISampleRpcService
 
     public FunctionFormModel FromForm(FunctionFormModel model) => model;
 
+    public Object FromFormMultiple(string name, string value, IFormFile file) => new { Name = name, Value = value, File = file };
+
     public async Task<string> FromFormFile(IFormFile file)
     {
         var content = new byte[file.Length];

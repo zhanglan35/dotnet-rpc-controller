@@ -70,6 +70,12 @@ public interface ISampleRpcService : IRpcController
     FunctionFormModel FromForm([FromForm] FunctionFormModel model);
 
     /// <summary>
+    /// Form Binding
+    /// </summary>
+    [HttpPost("form-multiple")]
+    object FromFormMultiple([FromForm] string name, [FromForm] string value, IFormFile file);
+
+    /// <summary>
     /// FormData Binding (Form File)
     /// </summary>
     [HttpPost("upload-file")]
@@ -105,6 +111,7 @@ public record FunctionFormModel
 public record UserModel
 {
     public int Id { get; set; }
+    public Guid SV1 { get; set; }
     public string Name { get; set; } = default!;
     public DateTime DateTime { get; set; }
 }

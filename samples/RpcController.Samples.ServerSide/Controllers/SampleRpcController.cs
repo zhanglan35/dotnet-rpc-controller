@@ -32,7 +32,7 @@ public class SampleRpcController : ISampleRpcService
     {
         var content = new byte[file.Length];
 
-        await file.OpenReadStream().ReadAsync(content);
+        await file.OpenReadStream().ReadExactlyAsync(content);
 
         return Encoding.ASCII.GetString(content);
     }
@@ -44,7 +44,7 @@ public class SampleRpcController : ISampleRpcService
         foreach (var file in files)
         {
             var content = new byte[file.Length];
-            await file.OpenReadStream().ReadAsync(content);
+            await file.OpenReadStream().ReadExactlyAsync(content);
             result.Add(Encoding.ASCII.GetString(content));
         }
 

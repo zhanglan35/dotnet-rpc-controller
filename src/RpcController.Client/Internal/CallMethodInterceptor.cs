@@ -21,6 +21,6 @@ internal class CallMethodInterceptor : IInterceptor
 {
     public void Intercept(IInvocation invocation)
     {
-        throw new CallMethodException(invocation.Method, invocation.Arguments);
+        throw new CallMethodException(invocation.Method, invocation.Arguments as object[]);
     }
 }

@@ -50,11 +50,11 @@ public class DynamicProxyInterceptor : IInterceptor
         var method = invocation.Method;
         var returnType = method.ReturnType;
         var args = invocation.Arguments;
-        var result = (int) args[0] + (int) args[1];
+        var result = (int) args[0]! + (int) args[1]!;
 
         if (method.Name == "AddException")
         {
-            throw new CallCalculatorException("Something wrong", args);
+            throw new CallCalculatorException("Something wrong", args!);
         }
         else if (returnType.IsAssignableTo(typeof(Task)))
         {

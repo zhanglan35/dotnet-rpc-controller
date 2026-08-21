@@ -83,7 +83,7 @@ internal class RpcClientInterceptor<TRpcController> : IInterceptor where TRpcCon
         var method = _controllerInfo.MethodDict[invocation.Method.MetadataToken];
         var callContext = new CallContext(
             httpClient: _httpClient,
-            arguments: invocation.Arguments,
+            arguments: invocation.Arguments as object[],
             options: _options,
             method: method,
             httpContext: _handler.GetHttpContext()

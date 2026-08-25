@@ -13,9 +13,9 @@ public class RpcClientOptions
     private static readonly RpcClientHook ForwardAuthorizationHook = new ForwardAuthorizationHook();
     private static readonly RpcClientHook ResolveModelBindingHook = new ResolveModelBindingHook();
 
-    public IReadOnlyCollection<IRpcClientHook> Hooks { get; }
+    public IReadOnlyList<IRpcClientHook> Hooks { get; }
 
-    public RpcClientOptions(IReadOnlyCollection<IRpcClientHook> hooks)
+    public RpcClientOptions(IReadOnlyList<IRpcClientHook> hooks)
     {
         Hooks = hooks;
     }

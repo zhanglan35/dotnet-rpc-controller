@@ -9,10 +9,9 @@ public static class RpcServerSideExtensions
     /// <summary>
     /// Register IRpcController as Dependency Injection
     /// </summary>
-    public static IMvcBuilder AddRpcControllerAsServices(this IMvcBuilder builder, Type? type = null)
+    public static IMvcBuilder AddRpcControllerAsServices(this IMvcBuilder builder, Assembly? assembly = null)
     {
-        var assembly = type?.Assembly ?? Assembly.GetCallingAssembly();
-        var controllers = assembly.GetTypes()
+        var controllers = (assembly ??= Assembly.GetCallingAssembly()).GetTypes()
             .Where(x => !x.IsAbstract && !x.IsInterface && x.IsImplement(typeof(IRpcController)))
             .ToArray();
 

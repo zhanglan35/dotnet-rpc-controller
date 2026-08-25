@@ -157,10 +157,6 @@ internal class ResolveModelBindingHook : RpcClientHook
             {
                 queryValue = ((int) argument).ToString();
             }
-            else if (argument.GetType().IsAssignableFrom(typeof(DateTime)))
-            {
-                queryValue = ((DateTime) argument).ToString();
-            }
             else
             {
                 queryValue = argument.ToString();

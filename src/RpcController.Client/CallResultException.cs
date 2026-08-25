@@ -5,7 +5,7 @@ namespace RpcController.Client;
 /// </summary>
 public class CallResultException : Exception
 {
-    public HttpResponseMessage? Response;
+    public HttpResponseMessage? Response { get; }
 
     public CallResultException(string msg, HttpResponseMessage? response, Exception? innerException = null) : base(msg, innerException)
     {

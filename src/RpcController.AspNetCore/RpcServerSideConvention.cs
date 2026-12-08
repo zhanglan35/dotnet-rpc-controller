@@ -20,6 +20,19 @@ public class RpcServerSideConvention : IApplicationModelConvention
         return toType.IsAssignableFrom(type);
     }
 
+    /// <summary>
+    /// Append the attributes declared on an RPC interface member to the endpoint metadata.
+    /// They are added after the metadata copied from the implementation,
+    /// so the interface wins for consumers that read the last matching entry.
+    /// </summary>
+    static void AddEndpointMetadata(SelectorModel selector, MemberInfo rpcMember)
+    {
+        foreach (var attribute in rpcMember.GetCustomAttributes(true))
+        {
+            selector.EndpointMetadata.Add(attribute);
+        }
+    }
+
     public void Apply(ApplicationModel application)
     {
         /* Register IRpcController */
@@ -59,6 +72,11 @@ public class RpcServerSideConvention : IApplicationModelConvention
                     AttributeRouteModel = new AttributeRouteModel(controllerRouteAttribute!)
                 };
 
+                /* Attributes declared on the RPC interface are invisible to ASP.NET Core, */
+                /* because C# does not inherit attributes from interfaces to implementations. */
+                /* Copy them into the endpoint metadata so [Authorize], [Produces], etc. take effect. */
+                AddEndpointMetadata(controllerSelector, rpcInterface);
+
                 controller.Selectors.Add(controllerSelector);
             }
 
@@ -80,6 +98,10 @@ public class RpcServerSideConvention : IApplicationModelConvention
                     throw new ConstraintException($"RPC interface `{rpcInterface.Name}.{rpcMethod.Name}` must define only one HttpMethodAttribute");
                 }
 
+                /* Keep the original selector, it carries the endpoint metadata */
+                /* built from the attributes declared on the implementation method. */
+                var actionDefaultSelector = action.Selectors.First();
+
                 action.Selectors.Clear();
 
                 foreach (var rpcActionRoute in rpcRouteAttributes)
@@ -87,11 +109,18 @@ public class RpcServerSideConvention : IApplicationModelConvention
                     if (rpcActionRoute is not null)
                     {
                         var routeModel = new AttributeRouteModel(rpcActionRoute);
-                        var selector = new SelectorModel()
+                        var selector = new SelectorModel(actionDefaultSelector)
                         {
-                            AttributeRouteModel = routeModel,
-                            ActionConstraints = { new HttpMethodActionConstraint(rpcActionRoute.HttpMethods.ToArray()) }
+                            AttributeRouteModel = routeModel
                         };
+
+                        /* The RPC interface is the only source of truth for routing, */
+                        /* so drop any constraint copied from the implementation method. */
+                        selector.ActionConstraints.Clear();
+                        selector.ActionConstraints.Add(new HttpMethodActionConstraint(rpcActionRoute.HttpMethods.ToArray()));
+
+                        AddEndpointMetadata(selector, rpcMethod);
+
                         action.Selectors.Add(selector);
                     }
 
